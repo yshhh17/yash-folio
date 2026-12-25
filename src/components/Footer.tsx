@@ -1,72 +1,25 @@
-import { useState } from "react";
-import { Heart, Code, Coffee } from "lucide-react";
-import { motion } from "framer-motion";
+import { NAV_ITEMS } from "@/data/portfolio";
 
-const Footer = () => {
-  const [showSecret, setShowSecret] = useState(false);
-  const currentYear = new Date().getFullYear();
+const Footer = () => (
+  <footer className="overflow-hidden border-t px-4 pt-12 md:px-6">
+    <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-6 text-sm text-muted md:flex-row">
+      <p>© {new Date().getFullYear()} Yash Tiwari. All rights reserved.</p>
+      <div className="flex flex-wrap justify-center gap-5">
+        {NAV_ITEMS.map((item) => (
+          <a key={item} href={`#${item.toLowerCase()}`} className="transition-colors hover:text-primary">
+            {item}
+          </a>
+        ))}
+      </div>
+    </div>
 
-  const handleSecretClick = () => {
-    setShowSecret(true);
-    setTimeout(() => setShowSecret(false), 3000);
-  };
-
-  return (
-    <footer className="py-12 px-6 border-t border-border bg-background/50 backdrop-blur-sm">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5 }}
-        className="max-w-5xl mx-auto"
-      >
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="text-center md:text-left">
-            <span className="text-foreground font-semibold text-lg">Yash Tiwari</span>
-            <p className="text-sm text-muted-foreground mt-1">
-              Full Stack Developer
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-4 md:gap-6 justify-center">
-            {["About", "Experience", "Projects", "Contact"].map((item) => (
-              <a
-                key={item}
-                href={`#${item.toLowerCase()}`}
-                className="text-sm text-muted-foreground hover:text-primary transition-colors"
-              >
-                {item}
-              </a>
-            ))}
-          </div>
-
-          <div className="text-center md:text-right">
-            <p
-              className="text-sm text-muted-foreground flex items-center justify-center md:justify-end gap-1.5 cursor-pointer hover:text-foreground transition-colors"
-              onClick={handleSecretClick}
-            >
-              Built with <Coffee size={14} className="text-primary" /> and <Code size={14} className="text-primary" />
-            </p>
-            {showSecret && (
-              <motion.p
-                initial={{ opacity: 0, y: 5 }}
-                animate={{ opacity: 1, y: 0 }}
-                className="text-xs text-primary mt-2"
-              >
-                ...and lots of debugging at 3am! <Heart size={12} className="inline text-red-500" />
-              </motion.p>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-8 pt-6 border-t border-border text-center">
-          <p className="text-sm text-muted-foreground">
-            © {currentYear} Yash Tiwari. All rights reserved.
-          </p>
-        </div>
-      </motion.div>
-    </footer>
-  );
-};
+    <p
+      aria-hidden
+      className="mt-10 select-none whitespace-nowrap text-center font-display text-[9.8vw] font-extrabold uppercase leading-none text-foreground/[0.07]"
+    >
+      Yash Tiwari
+    </p>
+  </footer>
+);
 
 export default Footer;

@@ -1,121 +1,71 @@
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
-import { Linkedin, Github, Twitter } from "lucide-react";
-import { motion } from "framer-motion";
-
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-
-const formSchema = z.object({
-  name: z.string().min(2, {
-    message: "Name must be at least 2 characters.",
-  }),
-  email: z.string().email({
-    message: "Please enter a valid email address.",
-  }),
-  message: z.string().min(10, {
-    message: "Message must be at least 10 characters.",
-  }),
-});
+import { ArrowUpRight, Github, Linkedin, Twitter } from "lucide-react";
+import MagneticButton from "./MagneticButton";
+import Reveal from "./Reveal";
+import { EMAIL_LINK, SOCIALS } from "@/data/portfolio";
 
 const socialLinks = [
-  { name: "GitHub", icon: Github, url: "https://github.com/yshhh17" },
-  { name: "LinkedIn", icon: Linkedin, url: "https://www.linkedin.com/in/yshhh17" },
-  { name: "Twitter", icon: Twitter, url: "https://twitter.com/yshhh17" },
+  { name: "GitHub", Icon: Github, url: SOCIALS.github },
+  { name: "LinkedIn", Icon: Linkedin, url: SOCIALS.linkedin },
+  { name: "Twitter", Icon: Twitter, url: SOCIALS.twitter },
 ];
 
-const Contact = () => {
-  const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      message: "",
-    },
-  });
-
-  function onSubmit(values: z.infer<typeof formSchema>) {
-    console.log(values);
-  }
-
-  return (
-    <section id="contact" className="relative py-20 md:py-24 px-4 md:px-6 overflow-hidden">
-      <motion.div
-        aria-hidden
-        className="absolute -bottom-20 right-0 w-72 h-72 rounded-full bg-primary/10 blur-3xl"
-        animate={{ y: [0, 10, 0], opacity: [0.35, 0.5, 0.35] }}
-        transition={{ duration: 7.5, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8 md:gap-12">
-        <motion.div
-          className="flex flex-col justify-center"
-          initial={{ opacity: 0, x: -24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.55 }}
-        >
-          <h2 className="text-2xl md:text-4xl font-bold text-foreground mb-4">
-            Get In Touch
+const Contact = () => (
+  <section id="contact" className="px-4 py-24 md:px-6 md:py-32">
+    <Reveal className="mx-auto max-w-6xl">
+      <div className="panel grid items-center gap-12 p-6 md:p-14 lg:grid-cols-[1.4fr_1fr]">
+        <div className="relative">
+          <p className="eyebrow">// Get in touch</p>
+          <h2 className="mt-6 font-display text-3xl font-extrabold uppercase leading-none tracking-tight sm:text-5xl lg:text-6xl">
+            Let's build
+            <br />
+            <span className="serif text-aurora pr-2 text-[1.2em]">something great</span>
           </h2>
-          <motion.div
-            className="h-1 bg-primary mb-6 rounded-full"
-            initial={{ width: 0 }}
-            whileInView={{ width: 64 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.55, delay: 0.15 }}
-          />
-          <p className="text-muted-foreground mb-8 text-base md:text-lg leading-relaxed">
-            I'm always open to discussing new projects, creative ideas, or opportunities
-            to be part of your vision. Let's build something great together.
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-muted">
+            I'm always open to discussing new projects, creative ideas, or opportunities to be part of your vision.
           </p>
-          <div className="flex gap-4">
-            {socialLinks.map((social) => (
-              <motion.a
-                key={social.name}
-                href={social.url}
+
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <MagneticButton
+              href={EMAIL_LINK}
+              strength={0.25}
+              className="flex items-center gap-2 rounded-full bg-primary px-8 py-4 font-bold text-primary-foreground transition-shadow hover:shadow-[0_0_45px_hsl(var(--primary)/0.5)]"
+            >
+              Send email <ArrowUpRight size={18} />
+            </MagneticButton>
+            {socialLinks.map(({ name, Icon, url }) => (
+              <a
+                key={name}
+                href={url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="p-3 bg-card rounded-xl border border-border text-muted-foreground hover:text-primary hover:border-primary hover:bg-primary/5 transition-all duration-300 flex items-center justify-center"
-                title={social.name}
-                whileHover={{ y: -4, scale: 1.06, rotate: -3 }}
-                whileTap={{ scale: 0.95 }}
-                transition={{ type: "spring", stiffness: 260, damping: 18 }}
+                aria-label={name}
+                title={name}
+                className="rounded-full border p-4 transition-all duration-300 hover:-translate-y-1 hover:border-primary hover:text-primary"
               >
-                <social.icon size={20} />
-              </motion.a>
+                <Icon size={20} />
+              </a>
             ))}
           </div>
-        </motion.div>
+        </div>
 
-        <motion.div
-          initial={{ opacity: 0, x: 24 }}
-          whileInView={{ opacity: 1, x: 0 }}
-          viewport={{ once: true, margin: "-100px" }}
-          transition={{ duration: 0.55, delay: 0.1 }}
-        >
-          <Card className="bg-card border-border hover:border-primary/40 transition-colors duration-300">
-          <CardHeader>
-            <CardTitle>Send me a message</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-muted-foreground mb-6">
-              Click the button below to send me an email directly from your email client.
-            </p>
-            <motion.a
-              href="mailto:yshhh173@gmail.com?subject=Hello%20from%20Portfolio&body=Hi%20Yash,%0D%0A%0D%0A"
-              className="inline-flex items-center justify-center w-full px-6 py-3 bg-primary text-primary-foreground rounded-lg font-semibold hover:bg-primary/90 transition-all duration-300"
-              whileHover={{ y: -2, scale: 1.01 }}
-              whileTap={{ scale: 0.98 }}
-            >
-              Send Email
-            </motion.a>
-          </CardContent>
-          </Card>
-        </motion.div>
+        {/* Portrait with a slowly rotating gradient ring */}
+        <div className="group relative mx-auto aspect-square w-full max-w-[20rem]">
+          <div
+            aria-hidden
+            className="absolute inset-0 animate-[spin_9s_linear_infinite] rounded-full bg-[conic-gradient(hsl(var(--primary)),hsl(var(--azure)),hsl(var(--amber)),hsl(var(--primary)))]"
+          />
+          <div className="absolute inset-1.5 overflow-hidden rounded-full border-[6px] border-card">
+            <img
+              src="/portrait.jpg"
+              alt="Portrait of Yash Tiwari"
+              loading="lazy"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
+            />
+          </div>
+        </div>
       </div>
-    </section>
-  );
-};
+    </Reveal>
+  </section>
+);
 
 export default Contact;

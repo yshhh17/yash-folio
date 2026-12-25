@@ -2,75 +2,63 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Minimal dark portfolio design system. All colors are HSL. */
+/* All colors are HSL channels. :root is light, .dark overrides. */
 
 @layer base {
   :root {
-    --background: 0 0% 6%;
-    --foreground: 0 0% 98%;
-
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 98%;
-
-    --popover: 0 0% 10%;
-    --popover-foreground: 0 0% 98%;
-
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 98%;
-
-    --secondary: 0 0% 15%;
-    --secondary-foreground: 0 0% 98%;
-
-    --muted: 0 0% 15%;
-    --muted-foreground: 0 0% 64%;
-
-    --accent: 217 91% 60%;
-    --accent-foreground: 0 0% 98%;
-
-    --destructive: 0 62% 50%;
-    --destructive-foreground: 0 0% 98%;
-
-    --border: 0 0% 18%;
-    --input: 0 0% 18%;
-    --ring: 217 91% 60%;
-
-    --radius: 0.75rem;
-
-    --sidebar-background: 0 0% 8%;
-    --sidebar-foreground: 0 0% 98%;
-    --sidebar-primary: 217 91% 60%;
-    --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 0 0% 15%;
-    --sidebar-accent-foreground: 0 0% 98%;
-    --sidebar-border: 0 0% 18%;
-    --sidebar-ring: 217 91% 60%;
+    --background: 220 33% 97%;
+    --foreground: 224 47% 9%;
+    --card: 0 0% 100%;
+    --border: 220 22% 87%;
+    --muted: 220 14% 37%;
+    --primary: 164 94% 24%;
+    --primary-foreground: 0 0% 100%;
+    --azure: 218 88% 48%;
+    --amber: 26 90% 40%;
+    color-scheme: light;
   }
-}
 
-@layer base {
+  .dark {
+    --background: 224 50% 4%;
+    --foreground: 210 40% 96%;
+    --card: 222 40% 8%;
+    --border: 218 30% 17%;
+    --muted: 217 18% 66%;
+    --primary: 160 87% 55%;
+    --primary-foreground: 224 50% 6%;
+    --azure: 213 100% 64%;
+    --amber: 36 100% 62%;
+    color-scheme: dark;
+  }
+
   * {
     @apply border-border;
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background font-sans text-foreground antialiased;
   }
 
-  html {
-    scroll-behavior: smooth;
+  section[id] {
+    scroll-margin-top: 5rem;
+  }
+
+  ::selection {
+    background: hsl(var(--primary));
+    color: hsl(var(--primary-foreground));
   }
 }
 
-/* ── Custom Cursor (hide default on pointer devices) ── */
+/* Hide the native cursor only where the custom one is shown */
 @media (pointer: fine) {
   * {
     cursor: none !important;
   }
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 6px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
@@ -78,44 +66,84 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: hsl(var(--primary) / 0.4);
-  border-radius: 4px;
+  background: linear-gradient(hsl(var(--primary)), hsl(var(--azure)));
+  border-radius: 8px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: hsl(var(--primary) / 0.7);
+@layer components {
+  /* Card with a spotlight that follows the pointer (see lib/spotlight.ts) */
+  .panel {
+    @apply relative overflow-hidden rounded-3xl border bg-card shadow-[0_20px_50px_-35px_rgb(15_23_42/0.35)];
+  }
+
+  .panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s;
+    background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), hsl(var(--primary) / 0.14), transparent 65%);
+  }
+
+  .panel:hover::before {
+    opacity: 1;
+  }
+
+  .chip {
+    @apply rounded-full border bg-background/70 px-3 py-1.5 font-mono text-xs text-muted;
+  }
+
+  .eyebrow {
+    @apply font-mono text-xs uppercase tracking-[0.3em] text-primary;
+  }
+
+  .serif {
+    @apply font-serif font-normal italic normal-case tracking-normal;
+  }
 }
 
-/* ── Keyframe animations ── */
-@keyframes pulse-slow {
-  0%, 100% { opacity: 0.6; transform: scale(1); }
-  50%       { opacity: 1;   transform: scale(1.08); }
-}
-
-@keyframes float {
-  0%, 100% { transform: translateY(0px); }
-  50%       { transform: translateY(-12px); }
-}
-
-@keyframes shimmer {
-  0%   { background-position: -200% center; }
-  100% { background-position:  200% center; }
-}
-
-/* ── Utility classes ── */
 @layer utilities {
-  .animate-pulse-slow {
-    animation: pulse-slow 5s ease-in-out infinite;
+  .text-aurora {
+    background-image: linear-gradient(100deg, hsl(var(--primary)), hsl(var(--azure)), hsl(var(--amber)), hsl(var(--primary)));
+    background-size: 300% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: aurora-pan 9s linear infinite;
   }
+}
 
-  .animate-float {
-    animation: float 4s ease-in-out infinite;
+@keyframes aurora-pan {
+  to {
+    background-position: 300% center;
   }
+}
 
-  /* Gradient text helper */
-  .text-gradient {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-blue-400 to-primary;
-    background-size: 200% auto;
-    animation: shimmer 4s linear infinite;
+/* Theme switch: the new theme grows out of the toggle button */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(root) {
+  animation: theme-reveal 0.65s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+@keyframes theme-reveal {
+  from {
+    clip-path: circle(0 at var(--tx, 100%) var(--ty, 0));
+  }
+  to {
+    clip-path: circle(150% at var(--tx, 100%) var(--ty, 0));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
   }
 }

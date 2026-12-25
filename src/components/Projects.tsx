@@ -1,58 +1,59 @@
-import ProjectsHeader from "./projects/ProjectsHeader";
-import FeaturedProjectCard from "./projects/FeaturedProjectCard";
-import ProjectCard from "./projects/ProjectCard";
-import { projects } from "./projects/projectsData";
-import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+import ProjectCard from "./ProjectCard";
+import Reveal from "./Reveal";
+import SectionHeading from "./SectionHeading";
+import { labProjects, projects } from "@/data/portfolio";
+import { spotlight } from "@/lib/spotlight";
 
-const Projects = () => {
-  const [featured, ...rest] = projects;
+const Projects = () => (
+  <section id="projects" className="px-4 py-24 md:px-6 md:py-32">
+    <div className="mx-auto max-w-6xl">
+      <SectionHeading eyebrow="Projects" title="Selected" accent="work" />
 
-  return (
-    <motion.section
-      id="projects"
-      className="relative py-20 md:py-28 px-4 md:px-6 bg-card/30 overflow-hidden"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, margin: "-120px" }}
-      transition={{ duration: 0.6 }}
-    >
-      <motion.div
-        aria-hidden
-        className="absolute -top-20 right-0 w-72 h-72 rounded-full bg-primary/10 blur-3xl"
-        animate={{ y: [0, -14, 0], opacity: [0.35, 0.55, 0.35] }}
-        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-      />
-      <motion.div
-        aria-hidden
-        className="absolute -bottom-24 -left-10 w-72 h-72 rounded-full bg-primary/10 blur-3xl"
-        animate={{ y: [0, 12, 0], opacity: [0.45, 0.3, 0.45] }}
-        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-      />
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        <ProjectsHeader />
-        <FeaturedProjectCard project={featured} />
-        <motion.div
-          className="grid md:grid-cols-2 gap-6 md:gap-8"
-          initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-100px" }}
-          variants={{
-            hidden: {},
-            show: {
-              transition: {
-                staggerChildren: 0.08,
-              },
-            },
-          }}
-        >
-          {rest.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
-          ))}
-        </motion.div>
+      <div className="space-y-10">
+        {projects.map((project, i) => (
+          <ProjectCard key={project.title} project={project} index={i} total={projects.length} />
+        ))}
       </div>
-    </motion.section>
-  );
-};
+
+      <Reveal className="mb-8 mt-24">
+        <h3 className="font-display text-xl font-bold uppercase md:text-3xl">
+          Systems &amp; network <span className="serif text-aurora pr-1 text-[1.2em]">lab</span>
+        </h3>
+      </Reveal>
+
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {labProjects.map((p, i) => {
+          const Tag = p.code ? "a" : "div";
+          return (
+            <Reveal key={p.title} delay={(i % 3) * 0.08}>
+              <Tag
+                {...(p.code && { href: p.code, target: "_blank", rel: "noopener noreferrer" })}
+                onMouseMove={spotlight}
+                className="panel group flex h-full flex-col p-6 transition-transform duration-300 hover:-translate-y-1.5"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h4 className="text-lg font-bold">{p.title}</h4>
+                  {p.code ? (
+                    <ArrowUpRight
+                      size={20}
+                      className="shrink-0 text-muted transition-all group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:text-primary"
+                    />
+                  ) : (
+                    <span className="shrink-0 rounded-full bg-amber/15 px-2.5 py-1 font-mono text-[10px] uppercase text-amber">
+                      {p.status}
+                    </span>
+                  )}
+                </div>
+                <p className="mb-5 mt-3 text-sm leading-relaxed text-muted">{p.description}</p>
+                <p className="mt-auto font-mono text-xs text-primary">{p.stack.join(" · ")}</p>
+              </Tag>
+            </Reveal>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+);
 
 export default Projects;
